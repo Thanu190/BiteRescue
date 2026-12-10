@@ -8,6 +8,7 @@ pipeline {
 
     environment {
         DOCKERHUB_USER = 'thanushree09'
+        DOCKER_EXE = 'C:\\Users\\thanu\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe'
     }
 
     stages {
@@ -35,8 +36,9 @@ pipeline {
 
         stage('Build Docker Images') {
             steps {
-                bat 'docker build -t thanushree09/foodloop-frontend:latest .'
-                bat 'docker build -t thanushree09/foodloop-backend:latest ./backend'
+                bat '"%DOCKER_EXE%" version'
+                bat '"%DOCKER_EXE%" build -t thanushree09/foodloop-frontend:latest .'
+                bat '"%DOCKER_EXE%" build -t thanushree09/foodloop-backend:latest ./backend'
             }
         }
 
@@ -49,9 +51,9 @@ pipeline {
                         passwordVariable: 'DOCKER_TOKEN'
                     )
                 ]) {
-                    bat 'echo %DOCKER_TOKEN%| docker login -u %DOCKER_USER% --password-stdin'
-                    bat 'docker push thanushree09/foodloop-frontend:latest'
-                    bat 'docker push thanushree09/foodloop-backend:latest'
+                    bat 'echo %DOCKER_TOKEN%| "%DOCKER_EXE%" login -u %DOCKER_USER% --password-stdin'
+                    bat '"%DOCKER_EXE%" push thanushree09/foodloop-frontend:latest'
+                    bat '"%DOCKER_EXE%" push thanushree09/foodloop-backend:latest'
                 }
             }
         }

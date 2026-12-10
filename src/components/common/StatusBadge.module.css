@@ -1,0 +1,62 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  border: 1px solid transparent;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+  opacity: 0.75;
+}
+
+.available {
+  color: var(--status-available-text);
+  background-color: var(--status-available-bg);
+  border-color: var(--status-available-border);
+}
+
+.pending {
+  color: var(--status-pending-text);
+  background-color: var(--status-pending-bg);
+  border-color: var(--status-pending-border);
+}
+
+.approved {
+  color: var(--status-approved-text);
+  background-color: var(--status-approved-bg);
+  border-color: var(--status-approved-border);
+}
+
+.picked {
+  color: var(--status-picked-text);
+  background-color: var(--status-picked-bg);
+  border-color: var(--status-picked-border);
+}
+
+.completed {
+  color: var(--status-completed-text);
+  background-color: var(--status-completed-bg);
+  border-color: var(--status-completed-border);
+}
+
+.rejected {
+  color: var(--status-rejected-text);
+  background-color: var(--status-rejected-bg);
+  border-color: var(--status-rejected-border);
+}
+
+.draft {
+  color: var(--status-draft-text);
+  background-color: var(--status-draft-bg);
+  border-color: var(--status-draft-border);
+}

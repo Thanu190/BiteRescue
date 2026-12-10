@@ -1,0 +1,375 @@
+const bcrypt = require('bcryptjs');
+const { getEnv } = require('../config/env');
+const { connectDB, disconnectDB } = require('../config/db');
+const { User } = require('../models/User');
+const { FoodListing } = require('../models/FoodListing');
+const { DonationRequest } = require('../models/DonationRequest');
+const { Notification } = require('../models/Notification');
+
+const hoursFromNow = (h) => new Date(Date.now() + h * 3600 * 1000);
+const hoursAgo = (h) => new Date(Date.now() - h * 3600 * 1000);
+const daysAgo = (d) => new Date(Date.now() - d * 24 * 3600 * 1000);
+
+async function seedDatabase() {
+  const { mongoUri } = getEnv();
+  await connectDB(mongoUri);
+
+  await Promise.all([
+    Notification.deleteMany({}),
+    DonationRequest.deleteMany({}),
+    FoodListing.deleteMany({}),
+    User.deleteMany({}),
+  ]);
+
+  const demoPasswordHash = await bcrypt.hash('Demo@1234', 10);
+
+  const [greenLeaf, stXaviers, milletBakery, freshMart, hopeNgo, annapurnaNgo] =
+    await User.insertMany([
+      {
+        role: 'DONOR',
+        organizationName: 'Green Leaf Kitchen',
+        organizationType: 'Restaurant',
+        contactPerson: 'Ananya Rao',
+        email: 'ananya@greenleafkitchen.example',
+        phone: '+91 98450 23140',
+        passwordHash: demoPasswordHash,
+        address: '42, 12th Main Road, Indiranagar, Bengaluru 560038',
+        locality: 'Indiranagar',
+        operatingHours: '11:00 AM – 10:30 PM',
+        description:
+          'Neighborhood vegetarian kitchen committed to zero end-of-day meal waste through timely community redistribution.',
+        verified: true,
+      },
+      {
+        role: 'DONOR',
+        organizationName: "St. Xavier's Hostel Canteen",
+        organizationType: 'College canteen',
+        contactPerson: 'Rohan Thomas',
+        email: 'canteen@stxaviers.example',
+        phone: '+91 99002 78114',
+        passwordHash: demoPasswordHash,
+        address: 'Campus Canteen Block B, Richmond Town, Bengaluru 560025',
+        locality: 'Richmond Town',
+        operatingHours: '7:30 AM – 9:30 PM',
+        verified: true,
+      },
+      {
+        role: 'DONOR',
+        organizationName: 'Millet & Crumb Bakery',
+        organizationType: 'Bakery',
+        contactPerson: 'Kavya Hegde',
+        email: 'kavya@milletcrumb.example',
+        phone: '+91 97410 61205',
+        passwordHash: demoPasswordHash,
+        address: '9, 80 Feet Road, Koramangala 4th Block, Bengaluru 560034',
+        locality: 'Koramangala',
+        operatingHours: '7:00 AM – 8:30 PM',
+        verified: true,
+      },
+      {
+        role: 'DONOR',
+        organizationName: 'FreshMart Cooperative',
+        organizationType: 'Grocery store',
+        contactPerson: 'Rajesh Menon',
+        email: 'rajesh@freshmart.example',
+        phone: '+91 96115 30498',
+        passwordHash: demoPasswordHash,
+        address: '104, 11th Cross, Jayanagar 3rd Block, Bengaluru 560011',
+        locality: 'Jayanagar',
+        operatingHours: '8:00 AM – 9:00 PM',
+        verified: true,
+      },
+      {
+        role: 'NGO',
+        organizationName: 'Hope Community Foundation',
+        contactPerson: 'Vikram Deshmukh',
+        email: 'vikram@hopecommunity.example',
+        phone: '+91 98861 44920',
+        passwordHash: demoPasswordHash,
+        address: '18, 4th Cross, Domlur Layout, Bengaluru 560071',
+        serviceArea: 'Indiranagar, Domlur, Koramangala & Ulsoor',
+        registrationNumber: 'KA/BLR/NGO/2021/04892',
+        description:
+          'Registered community nutrition initiative distributing safe surplus meals daily to shelter homes and evening learning centers.',
+        verified: true,
+      },
+      {
+        role: 'NGO',
+        organizationName: 'Annapurna Seva Trust',
+        contactPerson: 'Meera Nair',
+        email: 'meera@annapurnaseva.example',
+        phone: '+91 98455 11209',
+        passwordHash: demoPasswordHash,
+        address: '21, Cambridge Layout, Halasuru, Bengaluru 560008',
+        serviceArea: 'Indiranagar & Halasuru',
+        registrationNumber: 'KA/BLR/NGO/2019/02118',
+        verified: true,
+      },
+    ]);
+
+  const [lunchMeals, vegRice, freshBread, fruits, flatbread, curdRice, khichdi] =
+    await FoodListing.insertMany([
+      {
+        donor: greenLeaf._id,
+        foodName: 'Packed lunch meals',
+        category: 'Cooked meals',
+        description:
+          'Freshly prepared homestyle lunch boxes containing steamed rice, dal tadka, seasonal sabzi, and two whole-wheat rotis.',
+        quantity: 30,
+        remainingQuantity: 30,
+        unit: 'Meals',
+        preparedAt: hoursAgo(2),
+        pickupAddress: greenLeaf.address,
+        locality: 'Indiranagar',
+        pickupInstructions: 'Use the service gate behind the main entrance.',
+        availableFrom: hoursAgo(0.5),
+        availableUntil: hoursFromNow(3.5),
+        expiryDeadline: hoursFromNow(4.5),
+        dietaryType: 'Vegetarian',
+        allergens: 'Contains wheat (gluten).',
+        storageInstructions: 'Keep insulated above 60°C or refrigerate within 2 hours.',
+        safetyNotes: 'Cooked fresh today; untouched surplus from corporate lunch service.',
+        status: 'Requested',
+      },
+      {
+        donor: stXaviers._id,
+        foodName: 'Vegetable rice',
+        category: 'Cooked meals',
+        description:
+          'Spiced vegetable pulao prepared with basmati rice, green peas, carrots, and beans.',
+        quantity: 25,
+        remainingQuantity: 25,
+        unit: 'Meals',
+        preparedAt: hoursAgo(1.5),
+        pickupAddress: stXaviers.address,
+        locality: 'Richmond Town',
+        pickupInstructions: 'Bring clean transport vessels for transfer at canteen loading bay.',
+        availableFrom: hoursAgo(0.5),
+        availableUntil: hoursFromNow(2.5),
+        expiryDeadline: hoursFromNow(3),
+        dietaryType: 'Vegetarian',
+        allergens: 'Nut-free and dairy-free.',
+        storageInstructions: 'Best served warm within 3 hours.',
+        safetyNotes: 'Freshly cooked batch held in covered warmers.',
+        status: 'Available',
+      },
+      {
+        donor: milletBakery._id,
+        foodName: 'Fresh bread',
+        category: 'Bakery',
+        description:
+          'End-of-day surplus of whole-wheat sandwich loaves, multigrain rolls, and soft milk buns.',
+        quantity: 40,
+        remainingQuantity: 20,
+        unit: 'Packets',
+        preparedAt: hoursAgo(7),
+        pickupAddress: milletBakery.address,
+        locality: 'Koramangala',
+        pickupInstructions: 'Collect from the side bakery window after 6:00 PM.',
+        availableFrom: hoursAgo(1),
+        availableUntil: hoursFromNow(5),
+        expiryDeadline: hoursFromNow(18),
+        dietaryType: 'Vegetarian',
+        allergens: 'Contains wheat, gluten, and traces of milk.',
+        storageInstructions: 'Store in a cool, dry place.',
+        safetyNotes: 'Baked fresh this morning.',
+        status: 'Approved',
+      },
+      {
+        donor: freshMart._id,
+        foodName: 'Seasonal fruits',
+        category: 'Fruits and vegetables',
+        description:
+          'Grade-A surplus mangoes, Robusta bananas, and apples ready for same-day distribution.',
+        quantity: 15,
+        remainingQuantity: 15,
+        unit: 'Kilograms',
+        preparedAt: hoursAgo(4),
+        pickupAddress: freshMart.address,
+        locality: 'Jayanagar',
+        pickupInstructions: 'Enter via the produce receiving alley on 11th Cross.',
+        availableFrom: hoursAgo(2),
+        availableUntil: hoursFromNow(6),
+        expiryDeadline: hoursFromNow(24),
+        dietaryType: 'Vegan',
+        allergens: 'None.',
+        storageInstructions: 'Keep ventilated at ambient cool temperature.',
+        safetyNotes: 'Sorted and packed in clean ventilated crates.',
+        status: 'Available',
+      },
+      {
+        donor: greenLeaf._id,
+        foodName: 'Whole-wheat flatbread & lentil curry',
+        category: 'Cooked meals',
+        description: 'Surplus dinner prep of yellow moong dal and 45 soft phulkas.',
+        quantity: 18,
+        remainingQuantity: 18,
+        unit: 'Meals',
+        preparedAt: hoursAgo(3),
+        pickupAddress: greenLeaf.address,
+        locality: 'Indiranagar',
+        pickupInstructions: 'Call 10 minutes prior to arrival.',
+        availableFrom: hoursAgo(1.5),
+        availableUntil: hoursFromNow(1.8),
+        expiryDeadline: hoursFromNow(2.5),
+        dietaryType: 'Vegetarian',
+        allergens: 'Contains wheat.',
+        storageInstructions: 'Distribute within 2.5 hours.',
+        safetyNotes: 'Excess unserved portions.',
+        status: 'Requested',
+      },
+      {
+        donor: greenLeaf._id,
+        foodName: 'Curd rice & lemon pickle portions',
+        category: 'Dairy',
+        description: 'Chilled tempered curd rice in individual 350g containers.',
+        quantity: 20,
+        remainingQuantity: 20,
+        unit: 'Boxes',
+        preparedAt: hoursAgo(26),
+        pickupAddress: greenLeaf.address,
+        locality: 'Indiranagar',
+        pickupInstructions: 'Chilled pantry rack.',
+        availableFrom: hoursAgo(25),
+        availableUntil: hoursAgo(18),
+        expiryDeadline: hoursAgo(16),
+        dietaryType: 'Vegetarian',
+        allergens: 'Contains dairy.',
+        storageInstructions: 'Refrigerate at 4°C.',
+        safetyNotes: 'Collection window closed.',
+        status: 'Expired',
+      },
+      {
+        donor: greenLeaf._id,
+        foodName: 'Evening millet khichdi batch',
+        category: 'Cooked meals',
+        description: 'Warm foxtail millet and vegetable khichdi.',
+        quantity: 24,
+        remainingQuantity: 0,
+        unit: 'Meals',
+        preparedAt: daysAgo(2),
+        pickupAddress: greenLeaf.address,
+        locality: 'Indiranagar',
+        pickupInstructions: 'Rear kitchen gate.',
+        availableFrom: daysAgo(2),
+        availableUntil: daysAgo(2),
+        expiryDeadline: daysAgo(2),
+        dietaryType: 'Vegetarian',
+        allergens: 'Contains ghee (dairy).',
+        storageInstructions: 'Keep warm.',
+        safetyNotes: 'Verified fresh before dispatch.',
+        status: 'Completed',
+      },
+    ]);
+
+  const [req1, req2, req3, req4] = await DonationRequest.insertMany([
+    {
+      foodListing: flatbread._id,
+      donor: greenLeaf._id,
+      ngo: hopeNgo._id,
+      requestedQuantity: 18,
+      contactPerson: hopeNgo.contactPerson,
+      contactPhone: hopeNgo.phone,
+      pickupNotes: 'Our insulated van is nearby in Domlur and can collect within 25 minutes.',
+      status: 'PENDING',
+    },
+    {
+      foodListing: lunchMeals._id,
+      donor: greenLeaf._id,
+      ngo: annapurnaNgo._id,
+      requestedQuantity: 15,
+      contactPerson: annapurnaNgo.contactPerson,
+      contactPhone: annapurnaNgo.phone,
+      pickupNotes: 'Collecting for 15 elderly residents at Halasuru care home before 4:30 PM.',
+      status: 'PENDING',
+    },
+    {
+      foodListing: freshBread._id,
+      donor: milletBakery._id,
+      ngo: hopeNgo._id,
+      requestedQuantity: 20,
+      contactPerson: hopeNgo.contactPerson,
+      contactPhone: hopeNgo.phone,
+      pickupNotes: 'Will distribute for tomorrow morning breakfast program.',
+      status: 'APPROVED',
+    },
+    {
+      foodListing: khichdi._id,
+      donor: greenLeaf._id,
+      ngo: hopeNgo._id,
+      requestedQuantity: 24,
+      contactPerson: hopeNgo.contactPerson,
+      contactPhone: hopeNgo.phone,
+      pickupNotes: 'Picked up cleanly on schedule.',
+      status: 'COMPLETED',
+    },
+  ]);
+
+  await Notification.insertMany([
+    {
+      recipient: greenLeaf._id,
+      role: 'DONOR',
+      type: 'request_received',
+      title: 'New pickup request received',
+      message: 'Annapurna Seva Trust requested 15 Meals of Packed lunch meals.',
+      link: '/donor/requests',
+      relatedFood: lunchMeals._id,
+      relatedRequest: req2._id,
+      read: false,
+    },
+    {
+      recipient: greenLeaf._id,
+      role: 'DONOR',
+      type: 'request_received',
+      title: 'New pickup request received',
+      message: 'Hope Community Foundation requested 18 Meals of Whole-wheat flatbread & lentil curry.',
+      link: '/donor/requests',
+      relatedFood: flatbread._id,
+      relatedRequest: req1._id,
+      read: false,
+    },
+    {
+      recipient: greenLeaf._id,
+      role: 'DONOR',
+      type: 'pickup_completed',
+      title: 'Pickup completed',
+      message: 'Hope Community Foundation completed collection of Evening millet khichdi batch.',
+      link: '/donor/history',
+      relatedFood: khichdi._id,
+      relatedRequest: req4._id,
+      read: true,
+    },
+    {
+      recipient: hopeNgo._id,
+      role: 'NGO',
+      type: 'request_approved',
+      title: 'Pickup request approved',
+      message: 'Millet & Crumb Bakery approved your request for 20 Packets of Fresh bread.',
+      link: '/ngo/approved',
+      relatedFood: freshBread._id,
+      relatedRequest: req3._id,
+      read: false,
+    },
+    {
+      recipient: hopeNgo._id,
+      role: 'NGO',
+      type: 'new_listing',
+      title: 'New surplus food nearby',
+      message: "St. Xavier's Hostel Canteen listed 25 Meals of Vegetable rice in Richmond Town.",
+      link: `/ngo/food/${vegRice._id.toString()}`,
+      relatedFood: vegRice._id,
+      read: false,
+    },
+  ]);
+
+  console.log('Seeded FoodLoop MongoDB database successfully.');
+  console.log('Demo Donor login: ananya@greenleafkitchen.example / Demo@1234');
+  console.log('Demo NGO login:   vikram@hopecommunity.example / Demo@1234');
+
+  await disconnectDB();
+}
+
+seedDatabase().catch((err) => {
+  console.error('Seed failed:', err);
+  process.exit(1);
+});

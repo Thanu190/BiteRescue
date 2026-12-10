@@ -1,0 +1,12 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: foodloop-mongodb
+    restart: unless-stopped
+    ports:
+      - "27018:27017"
+    volumes:
+      - foodloop_mongo_data:/data/db
+
+volumes:
+  foodloop_mongo_data:

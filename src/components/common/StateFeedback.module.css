@@ -1,0 +1,139 @@
+.emptyBox,
+.errorBox {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-10) var(--space-6);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.iconCircle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: var(--color-surface-subtle);
+  color: var(--color-forest);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--space-4);
+}
+
+.errorIcon {
+  color: var(--status-rejected-text);
+  margin-bottom: var(--space-3);
+}
+
+.emptyTitle {
+  font-size: var(--text-base);
+  font-weight: 500;
+  color: var(--color-charcoal);
+}
+
+.emptyDesc {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-warm-gray);
+  max-width: 420px;
+}
+
+.emptyAction {
+  margin-top: var(--space-5);
+}
+
+.listSkeleton {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.skeletonRow {
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.skeletonRow:last-child {
+  border-bottom: none;
+}
+
+.cardGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-5);
+}
+
+.skeletonCard {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.skImage {
+  height: 168px;
+  width: 100%;
+}
+
+.skBody {
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.skLineLg {
+  height: 16px;
+  width: 72%;
+  border-radius: var(--radius-sm);
+}
+
+.skLineMd {
+  height: 12px;
+  width: 55%;
+  border-radius: var(--radius-sm);
+}
+
+.skLineSm {
+  height: 12px;
+  width: 38%;
+  border-radius: var(--radius-sm);
+}
+
+.skRowTitle {
+  height: 15px;
+  width: 45%;
+  border-radius: var(--radius-sm);
+}
+
+.skRowMeta {
+  height: 12px;
+  width: 28%;
+  border-radius: var(--radius-sm);
+}
+
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-subtle) 25%,
+    #e8e7e0 50%,
+    var(--color-surface-subtle) 75%
+  );
+  background-size: 200% 100%;
+  animation: pulseShimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes pulseShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}

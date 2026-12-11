@@ -57,6 +57,13 @@ pipeline {
                 }
             }
         }
+
+        stage('Deploy FoodLoop Locally') {
+            steps {
+                bat '"%DOCKER_EXE%" compose -f "C:\\Users\\thanu\\Downloads\\FoodLoop\\docker-compose.yml" up -d --build'
+                bat '"%DOCKER_EXE%" compose -f "C:\\Users\\thanu\\Downloads\\FoodLoop\\docker-compose.yml" ps'
+            }
+        }
     }
 
     post {

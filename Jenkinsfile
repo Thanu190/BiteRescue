@@ -9,6 +9,7 @@ pipeline {
     environment {
         DOCKERHUB_USER = 'thanushree09'
         DOCKER_EXE = 'C:\\Users\\thanu\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe'
+        COMPOSE_EXE = 'C:\\Users\\thanu\\.docker\\cli-plugins\\docker-compose.exe'
     }
 
     stages {
@@ -60,8 +61,8 @@ pipeline {
 
         stage('Deploy FoodLoop Locally') {
             steps {
-                bat '"%DOCKER_EXE%" compose -f "C:\\Users\\thanu\\Downloads\\FoodLoop\\docker-compose.yml" up -d --build'
-                bat '"%DOCKER_EXE%" compose -f "C:\\Users\\thanu\\Downloads\\FoodLoop\\docker-compose.yml" ps'
+                bat '"%COMPOSE_EXE%" -f "C:\\Users\\thanu\\Downloads\\FoodLoop\\docker-compose.yml" up -d --build'
+                bat '"%COMPOSE_EXE%" -f "C:\\Users\\thanu\\Downloads\\FoodLoop\\docker-compose.yml" ps'
             }
         }
     }
